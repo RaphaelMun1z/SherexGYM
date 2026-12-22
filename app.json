@@ -33,7 +33,35 @@
     "ios": {
       "bundleIdentifier": "com.gymapp.mobile",
       "infoPlist": {
-        "CFBundleDisplayName": "Sherex GYM"
+        "CFBundleDisplayName": "Sherex GYM",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "ExpoWidgetsTarget",
+                  "bundleIdentifier": "com.gymapp.mobile.ExpoWidgetsTarget",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.gymapp.mobile"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "f8f12151-7278-4a3c-aa13-e93cb62a77c7"
       }
     }
   }
