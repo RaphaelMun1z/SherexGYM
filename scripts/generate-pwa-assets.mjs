@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const outputDirectory = path.resolve('site');
@@ -9,6 +9,7 @@ const basePath = `/${baseUrl}/`;
 
 let indexHtml = await readFile(indexPath, 'utf8');
 indexHtml = indexHtml
+  .replaceAll('assets/node_modules/', 'assets/vendor/')
   .replace(/(src|href)="\/(?!\/)/g, `$1="${basePath}`)
   .replace(
     '</head>',
@@ -17,6 +18,10 @@ indexHtml = indexHtml
   .replace('shrink-to-fit=no', 'shrink-to-fit=no, viewport-fit=cover');
 await writeFile(indexPath, indexHtml);
 await writeFile(path.join(outputDirectory, '404.html'), indexHtml);
+const expoAssetsDirectory = path.join(outputDirectory, 'assets', 'node_modules');
+const vendorAssetsDirectory = path.join(outputDirectory, 'assets', 'vendor');
+await cp(expoAssetsDirectory, vendorAssetsDirectory, { recursive: true, force: true });
+await rm(expoAssetsDirectory, { recursive: true, force: true });
 
 async function listFiles(directory, relativeDirectory = '') {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -38,9 +43,9 @@ const files = (await listFiles(outputDirectory))
 for (const file of files.filter((entry) => entry.endsWith('.js') && entry.split(path.sep)[0] === '_expo')) {
   const filePath = path.join(outputDirectory, file);
   const source = await readFile(filePath, 'utf8');
-  const rewritten = source.replace(/(["'])\/(_expo|assets)\//g, (_match, quote, folder) =>
-    `${quote}/${baseUrl}/${folder}/`,
-  );
+  const rewritten = source
+    .replace(/(["'])\/(_expo|assets)\//g, (_match, quote, folder) => `${quote}/${baseUrl}/${folder}/`)
+    .replaceAll('assets/node_modules/', 'assets/vendor/');
   if (rewritten !== source) await writeFile(filePath, rewritten);
 }
 const hash = createHash('sha256');
