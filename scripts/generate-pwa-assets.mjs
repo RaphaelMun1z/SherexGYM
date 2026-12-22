@@ -53,7 +53,28 @@ for (const file of files) {
   hash.update(file);
   hash.update(await readFile(path.join(outputDirectory, file)));
 }
-const cacheName = `sherex-gym-${hash.digest('hex').slice(0, 12)}`;
+const buildVersion = hash.digest('hex').slice(0, 12);
+const escapedBasePath = basePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const bundleUrlPattern = new RegExp(
+  `(${escapedBasePath}_expo/static/js/web/[^"'\\s]+\\.js)(?=["'])`,
+  'g',
+);
+for (const file of files.filter((entry) => entry.endsWith('.js') && entry.split(path.sep)[0] === '_expo')) {
+  const filePath = path.join(outputDirectory, file);
+  const source = await readFile(filePath, 'utf8');
+  const cacheBusted = source.replace(bundleUrlPattern, `$1?v=${buildVersion}`);
+  if (cacheBusted !== source) await writeFile(filePath, cacheBusted);
+}
+indexHtml = indexHtml.replace(bundleUrlPattern, `$1?v=${buildVersion}`);
+await writeFile(indexPath, indexHtml);
+await writeFile(path.join(outputDirectory, '404.html'), indexHtml);
+
+const cacheHash = createHash('sha256');
+for (const file of files) {
+  cacheHash.update(file);
+  cacheHash.update(await readFile(path.join(outputDirectory, file)));
+}
+const cacheName = `sherex-gym-${cacheHash.digest('hex').slice(0, 12)}`;
 const precacheUrls = files.map((file) =>
   file.split(path.sep).map((part) => encodeURIComponent(part)).join('/'),
 );
