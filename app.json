@@ -7,6 +7,20 @@
     "icon": "./assets/app-icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Sherex GYM",
+      "shortName": "Sherex GYM",
+      "lang": "pt-BR",
+      "themeColor": "#101210",
+      "backgroundColor": "#101210",
+      "display": "standalone",
+      "startUrl": "./",
+      "scope": "./",
+      "orientation": "portrait",
+      "favicon": "./assets/app-icon.png"
+    },
     "plugins": [
       "expo-router",
       [

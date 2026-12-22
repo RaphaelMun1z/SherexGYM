@@ -44,3 +44,33 @@ export async function scheduleRestEnd(seconds: number): Promise<string | null> {
 export async function cancelScheduledNotification(id: string | null): Promise<void> {
   if (id) await Notifications.cancelScheduledNotificationAsync(id);
 }
+
+export async function cancelAllScheduledNotifications(): Promise<void> {
+  await Notifications.cancelAllScheduledNotificationsAsync();
+}
+
+export async function schedulePeriodicReminder(
+  identifier: string,
+  title: string,
+  body: string,
+  seconds: number,
+  enabled: boolean,
+): Promise<boolean> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  if (scheduled.some((item) => item.identifier === identifier)) {
+    await Notifications.cancelScheduledNotificationAsync(identifier);
+  }
+  if (enabled) {
+    await Notifications.scheduleNotificationAsync({
+      identifier,
+      content: { title, body, sound: false },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds,
+        repeats: true,
+        channelId: silentNotificationChannel,
+      },
+    });
+  }
+  return true;
+}
