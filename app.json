@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Sherex GYM",
+    "slug": "gymapp",
+    "scheme": "gymapp",
+    "version": "1.0.0",
+    "icon": "./assets/app-icon.png",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-sqlite",
+        {
+          "enableFTS": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#C6F36A"
+        }
+      ],
+      "expo-font",
+      "expo-widgets"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "android": {
+      "package": "com.gymapp.mobile"
+    },
+    "ios": {
+      "bundleIdentifier": "com.gymapp.mobile",
+      "infoPlist": {
+        "CFBundleDisplayName": "Sherex GYM"
+      }
+    }
+  }
+}
